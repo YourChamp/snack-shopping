@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang=\"de\">
+<head>
+    <meta charset=\"UTF-8\">
+    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">
+    <title>Your Champagne Shopping</title>
+    <style>
+        :root {
+            --color-white: rgba(255, 255, 255, 1);
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-gray-200: rgba(245, 245, 245, 1);
+            --color-gray-300: rgba(167, 169, 169, 1);
+            --color-slate-500: rgba(98, 108, 113, 1);
+            --color-charcoal-700: rgba(31, 33, 33, 1);
+            --color-charcoal-800: rgba(38, 40, 40, 1);
+            --color-teal-300: rgba(50, 184, 198, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-teal-700: rgba(26, 104, 115, 1);
+            --color-orange-500: rgba(168, 75, 47, 1);
+            --color-brown-600-rgb: 94, 82, 64;
+            --color-teal-500-rgb: 33, 128, 141;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-background: var(--color-charcoal-700);
+                --color-surface: var(--color-charcoal-800);
+                --color-text: var(--color-gray-200);
+                --color-text-secondary: var(--color-gray-300);
+                --color-primary: var(--color-teal-300);
+                --color-primary-hover: var(--color-teal-500);
+                --color-border: rgba(119, 124, 124, 0.3);
+                --color-card: rgba(255, 255, 255, 0.05);
+            }
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --color-background: var(--color-cream-50);
+                --color-surface: var(--color-cream-100);
+                --color-text: var(--color-charcoal-700);
+                --color-text-secondary: var(--color-slate-500);
+                --color-primary: var(--color-teal-500);
+                --color-primary-hover: var(--color-teal-600);
+                --color-border: rgba(94, 82, 64, 0.2);
+                --color-card: var(--color-white);
+            }
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif;
+            background: var(--color-background);
+            color: var(--color-text);
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: var(--color-surface);
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--color-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            background: transparent;
+            color: var(--color-text-secondary);
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            background: var(--color-primary);
+            color: var(--color-white);
+        }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .filter-btn {
+            padding: 6px 14px;
+            border: 1px solid var(--color-border);
+            background: transparent;
+            color: var(--color-text);
+            font-size: 13px;
+            border-radius: 20px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active {
+            background: var(--color-primary);
+            color: var(--color-white);
+            border-color: var(--color-primary);
+        }
+
+        .stats {
+            display: flex;
+            gap: 12px;
+            padding: 0 20px 20px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: var(--color-card);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-top: 4px;
+        }
+
+        .items-container {
+            padding: 20px;
+        }
+
+        .section-header {
+            padding: 12px 20px;
+            background: var(--color-surface);
+            border-top: 1px solid var(--color-border);
+            border-bottom: 1px solid var(--color-border);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .item {
+            background: var(--color-card);
+            padding: 16px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .item.active { transform: scale(0.98); }
+
+        .item-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--color-border);
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .item.cart .item-checkbox {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+        }
+
+        .item.cart .item-checkbox::after {
+            content: '✓';
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .item.done { opacity: 0.5; }
+        .item.done .item-checkbox {
+            background: var(--color-gray-300);
+            border-color: var(--color-gray-300);
+        }
+
+        .item.done .item-checkbox::after {
+            content: '✓';
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .item-content { flex: 1; }
+        .item-title {
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        .item.done .item-title { text-decoration: line-through; }
+        .item-brand {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+        }
+
+        .item-status {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        .item-status.open {
+            background: rgba(168, 75, 47, 0.15);
+            color: var(--color-orange-500);
+        }
+
+        .item-status.cart {
+            background: rgba(33, 128, 141, 0.15);
+            color: var(--color-primary);
+        }
+
+        .item-status.done {
+            background: rgba(167, 169, 169, 0.15);
+            color: var(--color-gray-300);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--color-text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active { display: flex; }
+
+        .modal-content {
+            background: var(--color-surface);
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 12px;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            background: var(--color-background);
+            color: var(--color-text);
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+            margin-bottom: 16px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .modal-actions button { flex: 1; }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: var(--color-white);
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover { background: var(--color-primary-hover); }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--color-primary);
+            padding: 10px 20px;
+            border: 1px solid var(--color-primary);
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fab:hover { transform: scale(1.1); }
+    </style>
+</head>
+<body>
+    <div class=\"header\">
+        <h1>Your Champagne Shopping</h1>
+        <div class=\"tabs\">
+            <button class=\"tab active\" data-country=\"france\">Frankreich</button>
+            <button class=\"tab\" data-country=\"germany\">Deutschland</button>
+        </div>
+        <div class=\"filters\">
+            <button class=\"filter-btn active\" data-filter=\"all\">Alle</button>
+            <button class=\"filter-btn\" data-filter=\"open\">Offen</button>
+            <button class=\"filter-btn\" data-filter=\"cart\">Im Wagen</button>
+            <button class=\"filter-btn\" data-filter=\"done\">Erledigt</button>
+        </div>
+    </div>
+
+    <div class=\"stats\">
+        <div class=\"stat-card\">
+            <div class=\"stat-number\" id=\"stat-open\">0</div>
+            <div class=\"stat-label\">Offen</div>
+        </div>
+        <div class=\"stat-card\">
+            <div class=\"stat-number\" id=\"stat-cart\">0</div>
+            <div class=\"stat-label\">Im Wagen</div>
+        </div>
+        <div class=\"stat-card\">
+            <div class=\"stat-number\" id=\"stat-done\">0</div>
+            <div class=\"stat-label\">Erledigt</div>
+        </div>
+    </div>
+
+    <div class=\"items-container\" id=\"items-container\">
+        <div class=\"empty-state\">
+            <div class=\"empty-state-icon\">🛒</div>
+            <p>Keine Artikel in dieser Liste</p>
+        </div>
+    </div>
+
+    <button class=\"fab\" id=\"fab-add\" title=\"Artikel hinzufügen\">+</button>
+
+    <div class=\"modal\" id=\"import-modal\">
+        <div class=\"modal-content\">
+            <div class=\"modal-header\">Artikel importieren</div>
+            <p style=\"margin-bottom: 16px; color: var(--color-text-secondary); font-size: 14px;\">
+                Füge Text ein. Jede Zeile wird als eigener Artikel erkannt.
+            </p>
+            <textarea class=\"textarea\" id=\"import-text\" placeholder=\"z.B. Moët & Chandon Brut Imperial
+Bollinger Special Cuvée
+Veuve Clicquot Yellow Label\"></textarea>
+            <div class=\"modal-actions\">
+                <button class=\"btn-secondary\" id=\"cancel-import\">Abbrechen</button>
+                <button class=\"btn-primary\" id=\"confirm-import\">Importieren</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const APPSTATE = {
+            currentCountry: 'france',
+            currentFilter: 'all',
+            items: {
+                france: [
+                    { id: 1, title: 'St Michel Petites Madeleines', brand: 'Bonne Maman / Marque Repère', status: 'open' },
+                    { id: 2, title: 'Biscuiterie de Provence', brand: 'Mulino Bianco / Cantuccini', status: 'open' },
+                    { id: 3, title: 'Lindt Excellence 70% Fleur de Sel', brand: 'Carré Suisse', status: 'open' },
+                    { id: 4, title: 'Marque Repère Bio fruits lyophilisés', brand: 'Picard', status: 'open' },
+                    { id: 5, title: 'Leclerc Bio amandes caramélisées', brand: 'L\\'Atelier du Miel', status: 'open' },
+                    { id: 6, title: 'Michel et Augustin Sablés apéritifs', brand: 'Comté AOP', status: 'open' },
+                    { id: 7, title: 'Marque Repère Tuiles Parmesan', brand: 'Belin Croustilles', status: 'open' },
+                    { id: 8, title: 'Leclerc Asia Nori Chips', brand: 'ClearSpring', status: 'open' },
+                    { id: 9, title: 'Leclerc Nos Régions Pistaches', brand: 'Daco Bello', status: 'open' },
+                    { id: 10, title: 'Casa Ferrara Grissini Tartufo', brand: 'Rayon épicerie fine', status: 'open' },
+                    { id: 11, title: 'Leclerc Popcorn Caramel', brand: 'Menguys', status: 'open' },
+                    { id: 12, title: 'Menguys Maïs grillé', brand: 'Marque Repère', status: 'open' },
+                    { id: 13, title: 'Leclerc Asia Pois Wasabi', brand: 'Daco Bello', status: 'open' },
+                    { id: 14, title: 'Tanoshi Rice Crackers', brand: 'Leclerc Asia', status: 'open' },
+                    { id: 15, title: 'La Maison d\\'Armorine Salidou', brand: 'Leclerc Nos Régions', status: 'open' },
+                    { id: 16, title: 'Sablés au Fromage', brand: '', status: 'open' },
+                    { id: 17, title: 'Biscuits au Chaource', brand: '', status: 'open' },
+                    { id: 18, title: 'Croquignoles', brand: '', status: 'open' }
+                ],
+                germany: []
+            },
+            nextId: 100
+        };
+
+        function render() {
+            const container = document.getElementById('items-container');
+            const items = APPSTATE.items[APPSTATE.currentCountry];
+            
+            let filteredItems = items;
+            if (APPSTATE.currentFilter !== 'all') {
+                filteredItems = items.filter(item => item.status === APPSTATE.currentFilter);
+            }
+
+            const openItems = filteredItems.filter(item => item.status === 'open');
+            const cartItems = filteredItems.filter(item => item.status === 'cart');
+            const doneItems = filteredItems.filter(item => item.status === 'done');
+
+            const allOpenItems = items.filter(item => item.status === 'open');
+            const allCartItems = items.filter(item => item.status === 'cart');
+            const allDoneItems = items.filter(item => item.status === 'done');
+
+            document.getElementById('stat-open').textContent = allOpenItems.length;
+            document.getElementById('stat-cart').textContent = allCartItems.length;
+            document.getElementById('stat-done').textContent = allDoneItems.length;
+
+            if (filteredItems.length === 0) {
+                container.innerHTML = `<div class=\"empty-state\"><div class=\"empty-state-icon\">🛒</div><p>Keine Artikel ${APPSTATE.currentFilter !== 'all' ? 'mit diesem Status' : ''} in dieser Liste</p></div>`;
+                return;
+            }
+
+            let html = '';
+            if (openItems.length > 0 && (APPSTATE.currentFilter === 'all' || APPSTATE.currentFilter === 'open')) {
+                html += '<div class=\"section-header\">Offen</div>';
+                openItems.forEach(item => html += renderItem(item));
+            }
+            if (cartItems.length > 0 && (APPSTATE.currentFilter === 'all' || APPSTATE.currentFilter === 'cart')) {
+                html += '<div class=\"section-header\">Im Wagen</div>';
+                cartItems.forEach(item => html += renderItem(item));
+            }
+            if (doneItems.length > 0 && (APPSTATE.currentFilter === 'all' || APPSTATE.currentFilter === 'done')) {
+                html += '<div class=\"section-header\">Erledigt</div>';
+                doneItems.forEach(item => html += renderItem(item));
+            }
+            
+            container.innerHTML = html;
+        }
+
+        function renderItem(item) {
+            const statusLabels = { open: 'Offen', cart: 'Im Wagen', done: 'Erledigt' };
+            return `
+                <div class=\"item ${item.status}\" data-id=\"${item.id}\">
+                    <div class=\"item-checkbox\"></div>
+                    <div class=\"item-content\">
+                        <div class=\"item-title\">${escapeHtml(item.title)}</div>
+                        ${item.brand ? `<div class=\"item-brand\">${escapeHtml(item.brand)}</div>` : ''}
+                    </div>
+                    <div class=\"item-status ${item.status}\">${statusLabels[item.status]}</div>
+                </div>
+            `;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function toggleItemStatus(itemId) {
+            const items = APPSTATE.items[APPSTATE.currentCountry];
+            const item = items.find(i => i.id === itemId);
+            if (!item) return;
+
+            const statusCycle = { open: 'cart', cart: 'done', done: 'open' };
+            item.status = statusCycle[item.status];
+            render();
+        }
+
+        function parseImportText(text) {
+            const lines = text.split('\
+').filter(line => line.trim());
+            const newItems = [];
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                if (trimmed.length === 0) return;
+                
+                let title = trimmed;
+                let brand = '';
+                
+                if (trimmed.includes('/')) {
+                    const parts = trimmed.split('/').map(p => p.trim());
+                    title = parts[0];
+                    brand = parts.slice(1).join(' / ');
+                } else if (trimmed.includes('-')) {
+                    const parts = trimmed.split('-').map(p => p.trim());
+                    title = parts[0];
+                    brand = parts.slice(1).join(' - ');
+                }
+                
+                newItems.push({ id: APPSTATE.nextId++, title, brand, status: 'open' });
+            });
+            return newItems;
+        }
+
+        document.addEventListener('click', (e) => {
+            const item = e.target.closest('.item');
+            if (item) {
+                const itemId = parseInt(item.dataset.id);
+                toggleItemStatus(itemId);
+            }
+
+            const tab = e.target.closest('.tab');
+            if (tab) {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                APPSTATE.currentCountry = tab.dataset.country;
+                render();
+            }
+
+            const filter = e.target.closest('.filter-btn');
+            if (filter) {
+                document.querySelectorAll('.filter-btn').forEach(f => f.classList.remove('active'));
+                filter.classList.add('active');
+                APPSTATE.currentFilter = filter.dataset.filter;
+                render();
+            }
+        });
+
+        document.getElementById('fab-add').addEventListener('click', () => {
+            document.getElementById('import-modal').classList.add('active');
+            document.getElementById('import-text').value = '';
+        });
+
+        document.getElementById('cancel-import').addEventListener('click', () => {
+            document.getElementById('import-modal').classList.remove('active');
+        });
+
+        document.getElementById('confirm-import').addEventListener('click', () => {
+            const text = document.getElementById('import-text').value;
+            if (!text.trim()) {
+                alert('Bitte Text eingeben.');
+                return;
+            }
+            const newItems = parseImportText(text);
+            APPSTATE.items[APPSTATE.currentCountry].push(...newItems);
+            document.getElementById('import-modal').classList.remove('active');
+            render();
+        });
+
+        // Initial render
+        render();
+    </script>
+</body>
+</html>
